@@ -1,0 +1,8 @@
+cache/
+checkpoints/
+__pycache__/
+*.pyc
+*.npy
+*.vdb
+*.uni
+*.blend1
