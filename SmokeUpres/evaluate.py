@@ -19,12 +19,15 @@ dataset_folder = (
 checkpoint_path = (
     Path(__file__).resolve().parent.parent
     / "checkpoints"
-    / "gan_residual_500.pt"
+    / "gan_residual_100000.pt"
 )
 
+#2 simulations × 120 frames × 1 patch = 240 patches
+#change number of patches to increase quantity
+# might fix this later
 dataset = SmokePatchDataset(
     dataset_folder,
-    patches_per_frame=1,
+    patches_per_frame=417,
     simulation_ids=range(18, 20),
 )
 
@@ -40,7 +43,14 @@ generator.eval()
 
 total_gan_mse = 0.0
 total_interpolation_mse = 0.0
-number_of_tests = 100
+
+
+number_of_tests = len(dataset)
+
+if number_of_tests == 0:
+    raise RuntimeError("The evaluation dataset contains no patches.")
+
+print(f"Evaluating {number_of_tests} available patches")
 
 with torch.no_grad():
     for index in range(number_of_tests):
@@ -76,6 +86,16 @@ with torch.no_grad():
             f"GAN MSE = {gan_mse:.6f}, "
             f"Interpolation MSE = {interpolation_mse:.6f}"
         )
+        
+        if (index + 1) % 100 == 0:
+            print(
+                f"Partial GAN MSE: "
+                f"{total_gan_mse / (index + 1):.6f}"
+            )
+            print(
+                f"Partial interpolation MSE: "
+                f"{total_interpolation_mse / (index + 1):.6f}"
+            )
 
 average_gan_mse = total_gan_mse / number_of_tests
 average_interpolation_mse = (

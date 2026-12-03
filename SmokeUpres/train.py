@@ -26,7 +26,7 @@ dataset = SmokePatchDataset(
     dataset_folder,
     low_patch_size=16,
     scale_factor=4,
-    patches_per_frame=4,
+    patches_per_frame=800,
     simulation_ids=range(18)
 )
 
@@ -55,7 +55,7 @@ discriminator_optimizer = torch.optim.Adam(
 adversarial_loss = nn.BCEWithLogitsLoss()
 reconstruction_loss = nn.L1Loss()
 
-max_batches = 500
+max_batches = 1000
 
 generator.train()
 discriminator.train()
@@ -123,7 +123,27 @@ for batch_index, (low_patch, high_patch) in enumerate(loader):
         f"L1: {generator_reconstruction_loss.item():.6f}"
     )
 
-checkpoint_path = checkpoint_folder / "gan_residual_500.pt"
+    # saves a checkpoint every 500 batches
+    if (batch_index + 1) % 500 == 0:
+        checkpoint_path = (
+            checkpoint_folder
+            / f"gan_residual_{batch_index + 1}.pt"
+        )
+
+        torch.save(
+            {
+                "generator": generator.state_dict(),
+                "discriminator": discriminator.state_dict(),
+                "generator_optimizer": generator_optimizer.state_dict(),
+                "discriminator_optimizer": discriminator_optimizer.state_dict(),
+                "batch_index": batch_index + 1,
+            },
+            checkpoint_path,
+        )
+
+        print(f"Saved checkpoint to: {checkpoint_path}")
+
+checkpoint_path = checkpoint_folder / "gan_residual_1000.pt"
 
 torch.save(
     {
